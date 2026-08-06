@@ -106,6 +106,13 @@ export interface PopularItem {
   dietaryTags: DietaryTag[];
 }
 
+/** Third-party ordering / reservation links, when a provider supplies them. */
+export interface OrderingLinks {
+  pickup?: string | null;
+  delivery?: string | null;
+  reservation?: string | null;
+}
+
 /** Full details for a single restaurant. */
 export interface RestaurantDetails extends Restaurant {
   phone: string | null;
@@ -116,6 +123,8 @@ export interface RestaurantDetails extends Restaurant {
   reviews: Review[];
   menu: Menu | null;
   popularItems: PopularItem[];
+  /** Optional ordering/reservation links from the provider. */
+  ordering?: OrderingLinks | null;
 }
 
 /** Parsed, validated search parameters. */
@@ -190,4 +199,322 @@ export interface SearchHistoryEntry {
   userId: string;
   query: string;
   createdAt: string;
+}
+
+/* ------------------------------------------------------------------ *
+ * Privacy & Safety by Design — M1 (privacy settings + private collections).
+ *
+ * Guiding principle: "Discover amazing restaurants without compromising your
+ * privacy." The Dining Journal is ALWAYS owner-only and favorites are private
+ * by default. There is intentionally no "public" option for the journal.
+ * ------------------------------------------------------------------ */
+
+/** Fixed, non-negotiable visibility values (no "public" is ever offered). */
+export type JournalVisibility = 'only_me';
+export type FavoritesVisibility = 'private';
+
+/**
+ * A user's privacy preferences. `journalVisibility` and `favoritesVisibility`
+ * are fixed by design and cannot be set to a public value by any request.
+ */
+export interface PrivacySettings {
+  userId: string;
+  journalVisibility: JournalVisibility; // fixed: 'only_me'
+  favoritesVisibility: FavoritesVisibility; // fixed: 'private'
+  allowInvitations: boolean;
+  allowFriendRequests: boolean;
+  allowEmailDiscovery: boolean;
+  allowBadgeSharing: boolean;
+  searchHistoryEnabled: boolean;
+  updatedAt: string;
+}
+
+/** The mutable subset of privacy settings a client may PATCH. */
+export type PrivacySettingsUpdate = Partial<
+  Pick<
+    PrivacySettings,
+    | 'allowInvitations'
+    | 'allowFriendRequests'
+    | 'allowEmailDiscovery'
+    | 'allowBadgeSharing'
+    | 'searchHistoryEnabled'
+  >
+>;
+
+/** Safe defaults: everything private, discovery off, sharing opt-in. */
+export const DEFAULT_PRIVACY_SETTINGS = {
+  journalVisibility: 'only_me' as JournalVisibility,
+  favoritesVisibility: 'private' as FavoritesVisibility,
+  allowInvitations: true,
+  allowFriendRequests: true,
+  allowEmailDiscovery: false,
+  allowBadgeSharing: true,
+  searchHistoryEnabled: true,
+} satisfies Omit<PrivacySettings, 'userId' | 'updatedAt'>;
+
+/**
+ * A private, user-owned grouping of favorite restaurants (e.g. "Date Night",
+ * "Hidden Gems", "Want to Try"). Private by default; sharing a collection is a
+ * separate, intentional action added in a later phase.
+ */
+export interface FavoriteCollection {
+  id: string;
+  userId: string;
+  name: string;
+  /** Restaurant ids that belong to this collection (members are favorites). */
+  restaurantIds: string[];
+  createdAt: string;
+}
+
+/** Suggested starter collection names shown in the UI. */
+export const SUGGESTED_COLLECTIONS = [
+  'Date Night',
+  'Best Sushi',
+  'Coffee Shops',
+  'Family Dinner',
+  'Brunch',
+  'Hidden Gems',
+  'Want to Try',
+] as const;
+
+/* ------------------------------------------------------------------ *
+ * Internal ratings & reviews — M2.
+ *
+ * These are Five-Star City users' OWN ratings. They are kept strictly separate
+ * from external provider ratings (Google/Yelp): the UI always labels the source
+ * and never blends the two into a single number.
+ * ------------------------------------------------------------------ */
+
+/** A whole-star rating from 1 to 5 used by internal reviews. */
+export type StarRating = 1 | 2 | 3 | 4 | 5;
+
+/** A review written by a Five-Star City user about a restaurant. */
+export interface UserReview {
+  id: string;
+  restaurantId: string;
+  /** The author. Owner-only edit/delete is enforced against this id. */
+  reviewerId: string;
+  authorName: string;
+  title: string;
+  body: string;
+  overallRating: StarRating;
+  foodRating: StarRating | null;
+  serviceRating: StarRating | null;
+  atmosphereRating: StarRating | null;
+  valueRating: StarRating | null;
+  photoUrls: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What a client sends to create or update a review. */
+export interface ReviewInput {
+  title: string;
+  body: string;
+  overallRating: StarRating;
+  foodRating?: StarRating | null;
+  serviceRating?: StarRating | null;
+  atmosphereRating?: StarRating | null;
+  valueRating?: StarRating | null;
+  photoUrls?: string[];
+}
+
+/**
+ * Aggregated internal rating for a restaurant. `source` is fixed to the app so
+ * the UI can always label it as distinct from any external provider rating.
+ */
+export interface InternalRatingSummary {
+  average: number | null; // null when there are no reviews yet
+  count: number;
+  source: 'five_star_city';
+}
+
+/** The reviews payload for a restaurant: internal only, clearly labeled. */
+export interface RestaurantReviewsResponse {
+  summary: InternalRatingSummary;
+  reviews: UserReview[];
+}
+
+/* ------------------------------------------------------------------ *
+ * Private Dining Journal — M3 (the flagship privacy feature).
+ *
+ * A Dining Journal entry is ALWAYS owner-only. By design there is:
+ *   - no visibility/public field (it can never be shared or made public),
+ *   - no GPS coordinates stored with an entry,
+ *   - an OPTIONAL, date-only visit field (never an exact timestamp).
+ * Entries never appear in search or public recommendations.
+ * ------------------------------------------------------------------ */
+
+export interface JournalEntry {
+  id: string;
+  /** The sole owner. Every read/write is scoped to this id from the token. */
+  ownerId: string;
+  restaurantId: string;
+  restaurantName: string;
+  personalRating: StarRating | null;
+  privateNotes: string | null;
+  favoriteDishes: string[];
+  photoUrls: string[];
+  /** Optional, DATE-ONLY (YYYY-MM-DD). Never a precise time. */
+  visitedDate: string | null;
+  memories: string | null;
+  tags: string[];
+  wouldReturn: boolean | null;
+  priceNotes: string | null;
+  atmosphereNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Payload to create or update a journal entry. No location fields exist. */
+export interface JournalEntryInput {
+  restaurantId: string;
+  restaurantName: string;
+  personalRating?: StarRating | null;
+  privateNotes?: string | null;
+  favoriteDishes?: string[];
+  photoUrls?: string[];
+  visitedDate?: string | null; // 'YYYY-MM-DD' or null
+  memories?: string | null;
+  tags?: string[];
+  wouldReturn?: boolean | null;
+  priceNotes?: string | null;
+  atmosphereNotes?: string | null;
+}
+
+/** Journal export bundle — the user downloading their own data. */
+export interface JournalExport {
+  exportedAt: string;
+  entryCount: number;
+  entries: JournalEntry[];
+}
+
+/* ------------------------------------------------------------------ *
+ * Safe sharing + private invitations — M4.
+ *
+ * A share payload contains ONLY a restaurant's public information — never the
+ * sharer's location, journal, notes, favorites, or visit history. Invitations
+ * are private (visible only to the inviter and invited people), use an
+ * unguessable token, and expire after the event.
+ * ------------------------------------------------------------------ */
+
+/** Exactly the public restaurant fields that are safe to share. */
+export interface SharePayload {
+  restaurantId: string;
+  name: string;
+  address: string;
+  rating: number;
+  reviewCount: number;
+  cuisines: string[];
+  photoUrl: string | null;
+  menuUrl: string | null;
+  publicUrl: string;
+  /** A ready-to-send message built only from the public fields above. */
+  shareText: string;
+}
+
+export type InvitationStatus = 'active' | 'cancelled' | 'expired';
+
+export interface Invitation {
+  id: string;
+  inviterId: string;
+  inviterName: string;
+  restaurantId: string;
+  restaurantName: string;
+  plannedDate: string; // date-only 'YYYY-MM-DD'
+  plannedTime: string | null; // 'HH:MM' or null
+  message: string | null;
+  /** Unguessable token used for the private invite link. */
+  token: string;
+  inviteeEmails: string[];
+  status: InvitationStatus;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface InvitationInput {
+  restaurantId: string;
+  restaurantName: string;
+  plannedDate: string; // 'YYYY-MM-DD'
+  plannedTime?: string | null; // 'HH:MM'
+  message?: string | null;
+  inviteeEmails: string[];
+}
+
+/* ------------------------------------------------------------------ *
+ * Badges & Passport — M5.
+ *
+ * Badges celebrate achievements WITHOUT revealing where or when a user ate. A
+ * shareable badge never carries restaurant names, dates, times, location, visit
+ * order, or journal content — only the achievement itself.
+ * ------------------------------------------------------------------ */
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  emoji: string;
+}
+
+/** Private passport summary. Aggregate counts only — no restaurant list. */
+export interface Passport {
+  totalEntries: number;
+  fiveStarCount: number;
+  distinctTags: number;
+  badgesEarned: number;
+  badges: Badge[];
+}
+
+/**
+ * The safe, shareable representation of a badge. Deliberately contains only the
+ * achievement + an optional username + the app name — never any location or
+ * visit history.
+ */
+export interface BadgeShareCard {
+  badgeId: string;
+  name: string;
+  description: string;
+  emoji: string;
+  username: string | null;
+  app: 'Five-Star City';
+}
+
+/* ------------------------------------------------------------------ *
+ * Safety: blocking, reporting, moderation — M7.
+ * ------------------------------------------------------------------ */
+
+export type ReportTargetType = 'user' | 'review' | 'photo';
+export type ReportStatus = 'open' | 'reviewed' | 'dismissed';
+
+export interface Report {
+  id: string;
+  reporterId: string;
+  targetType: ReportTargetType;
+  targetId: string;
+  reason: string;
+  status: ReportStatus;
+  createdAt: string;
+}
+
+export interface ReportInput {
+  targetType: ReportTargetType;
+  targetId: string;
+  reason: string;
+}
+
+/* ------------------------------------------------------------------ *
+ * Account data export + deletion — M8.
+ * ------------------------------------------------------------------ */
+
+/** Everything a user can export about themselves (their right to their data). */
+export interface AccountExport {
+  exportedAt: string;
+  user: User;
+  privacySettings: PrivacySettings;
+  favorites: Favorite[];
+  collections: FavoriteCollection[];
+  reviews: UserReview[];
+  journal: JournalEntry[];
+  invitations: Invitation[];
+  blockedUserIds: string[];
 }

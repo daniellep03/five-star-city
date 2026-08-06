@@ -1,13 +1,29 @@
 import type {
+  AccountExport,
   AuthResponse,
   Favorite,
+  FavoriteCollection,
+  Badge,
+  BadgeShareCard,
+  Invitation,
+  InvitationInput,
+  JournalEntry,
+  Passport,
+  JournalEntryInput,
+  JournalExport,
   PriceLevel,
+  SharePayload,
+  PrivacySettings,
+  PrivacySettingsUpdate,
   Restaurant,
   RestaurantDetails,
+  RestaurantReviewsResponse,
+  ReviewInput,
   SearchHistoryEntry,
   SearchResponse,
   SortOption,
   User,
+  UserReview,
 } from '@five-star-city/shared';
 import { getToken } from './authToken';
 
@@ -106,6 +122,129 @@ export function getRestaurant(id: string, signal?: AbortSignal): Promise<Restaur
   return request<RestaurantDetails>(`/restaurants/${encodeURIComponent(id)}`, { signal });
 }
 
+/* ---- Internal (Five-Star City) reviews — kept separate from external ---- */
+export function getRestaurantReviews(
+  id: string,
+  signal?: AbortSignal,
+): Promise<RestaurantReviewsResponse> {
+  return request<RestaurantReviewsResponse>(`/restaurants/${encodeURIComponent(id)}/reviews`, {
+    signal,
+  });
+}
+
+export function createReview(restaurantId: string, input: ReviewInput): Promise<UserReview> {
+  return request<UserReview>('/reviews', { method: 'POST', body: { restaurantId, ...input } });
+}
+
+export function updateReview(reviewId: string, input: ReviewInput): Promise<UserReview> {
+  return request<UserReview>(`/reviews/${encodeURIComponent(reviewId)}`, {
+    method: 'PATCH',
+    body: input,
+  });
+}
+
+export function deleteReview(reviewId: string): Promise<void> {
+  return request<void>(`/reviews/${encodeURIComponent(reviewId)}`, { method: 'DELETE' });
+}
+
+/* ---- Private Dining Journal (owner-only) ---- */
+export function listJournal(): Promise<JournalEntry[]> {
+  return request<JournalEntry[]>('/journal');
+}
+
+export function createJournalEntry(input: JournalEntryInput): Promise<JournalEntry> {
+  return request<JournalEntry>('/journal', { method: 'POST', body: input });
+}
+
+export function updateJournalEntry(
+  entryId: string,
+  input: JournalEntryInput,
+): Promise<JournalEntry> {
+  return request<JournalEntry>(`/journal/${encodeURIComponent(entryId)}`, {
+    method: 'PATCH',
+    body: input,
+  });
+}
+
+export function deleteJournalEntry(entryId: string): Promise<void> {
+  return request<void>(`/journal/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
+}
+
+export function clearJournal(): Promise<{ removed: number }> {
+  return request<{ removed: number }>('/journal', { method: 'DELETE' });
+}
+
+export function exportJournal(): Promise<JournalExport> {
+  return request<JournalExport>('/journal/export');
+}
+
+/* ---- Safe sharing (public info only) ---- */
+export function getSharePayload(restaurantId: string): Promise<SharePayload> {
+  return request<SharePayload>(`/restaurants/${encodeURIComponent(restaurantId)}/share`, {
+    method: 'POST',
+  });
+}
+
+/* ---- Private meetup invitations ---- */
+export function listInvitations(): Promise<Invitation[]> {
+  return request<Invitation[]>('/invitations');
+}
+
+export function createInvitation(input: InvitationInput): Promise<Invitation> {
+  return request<Invitation>('/invitations', { method: 'POST', body: input });
+}
+
+export function getInvitationByToken(token: string): Promise<Invitation> {
+  return request<Invitation>(`/invitations/token/${encodeURIComponent(token)}`);
+}
+
+export function cancelInvitation(id: string): Promise<Invitation> {
+  return request<Invitation>(`/invitations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+/* ---- Badges & Passport ---- */
+export function listBadgeCatalog(): Promise<Badge[]> {
+  return request<Badge[]>('/badges');
+}
+
+export function listMyBadges(): Promise<Badge[]> {
+  return request<Badge[]>('/me/badges');
+}
+
+export function getPassport(): Promise<Passport> {
+  return request<Passport>('/me/passport');
+}
+
+export function shareBadge(badgeId: string): Promise<BadgeShareCard> {
+  return request<BadgeShareCard>(`/badges/${encodeURIComponent(badgeId)}/share`, { method: 'POST' });
+}
+
+/* ---- Safety: block / report ---- */
+export function blockUser(userId: string): Promise<void> {
+  return request<void>(`/users/${encodeURIComponent(userId)}/block`, { method: 'POST' });
+}
+
+export function unblockUser(userId: string): Promise<void> {
+  return request<void>(`/users/${encodeURIComponent(userId)}/block`, { method: 'DELETE' });
+}
+
+export function reportContent(
+  targetType: 'user' | 'review' | 'photo',
+  targetId: string,
+  reason: string,
+): Promise<unknown> {
+  return request('/reports', { method: 'POST', body: { targetType, targetId, reason } });
+}
+
+/* ---- Account: export + delete ---- */
+export function exportAccount(): Promise<AccountExport> {
+  return request<AccountExport>('/me/export');
+}
+
+export function deleteAccount(): Promise<void> {
+  return request<void>('/me/account', { method: 'DELETE' });
+}
+
 /* ---- Auth ---- */
 export function register(
   email: string,
@@ -149,4 +288,57 @@ export function updateFavoriteNote(restaurantId: string, note: string | null): P
 /* ---- Search history ---- */
 export function listSearchHistory(): Promise<SearchHistoryEntry[]> {
   return request<SearchHistoryEntry[]>('/search-history');
+}
+
+export function clearSearchHistory(): Promise<{ removed: number }> {
+  return request<{ removed: number }>('/me/search-history', { method: 'DELETE' });
+}
+
+/* ---- Privacy settings ---- */
+export function getPrivacySettings(): Promise<PrivacySettings> {
+  return request<PrivacySettings>('/privacy-settings');
+}
+
+export function updatePrivacySettings(patch: PrivacySettingsUpdate): Promise<PrivacySettings> {
+  return request<PrivacySettings>('/privacy-settings', { method: 'PATCH', body: patch });
+}
+
+/* ---- Private favorite collections ---- */
+export function listCollections(): Promise<FavoriteCollection[]> {
+  return request<FavoriteCollection[]>('/collections');
+}
+
+export function createCollection(name: string): Promise<FavoriteCollection> {
+  return request<FavoriteCollection>('/collections', { method: 'POST', body: { name } });
+}
+
+export function renameCollection(id: string, name: string): Promise<FavoriteCollection> {
+  return request<FavoriteCollection>(`/collections/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { name },
+  });
+}
+
+export function deleteCollection(id: string): Promise<void> {
+  return request<void>(`/collections/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export function addRestaurantToCollection(
+  id: string,
+  restaurantId: string,
+): Promise<FavoriteCollection> {
+  return request<FavoriteCollection>(`/collections/${encodeURIComponent(id)}/restaurants`, {
+    method: 'POST',
+    body: { restaurantId },
+  });
+}
+
+export function removeRestaurantFromCollection(
+  id: string,
+  restaurantId: string,
+): Promise<FavoriteCollection> {
+  return request<FavoriteCollection>(
+    `/collections/${encodeURIComponent(id)}/restaurants/${encodeURIComponent(restaurantId)}`,
+    { method: 'DELETE' },
+  );
 }

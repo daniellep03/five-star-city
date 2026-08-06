@@ -11,7 +11,7 @@ const ITEMS: NavItem[] = [
   { to: '/', label: 'Discover', icon: '⌕' },
   { to: '/map', label: 'Map', icon: '⌖' },
   { to: '/favorites', label: 'Favorites', icon: '♥' },
-  { to: '/orders', label: 'Orders', icon: '❒' },
+  { to: '/journal', label: 'Journal', icon: '❖' },
   { to: '/profile', label: 'Profile', icon: '☺' },
 ];
 

@@ -44,6 +44,31 @@ export function ProfilePage() {
         </div>
       )}
 
+      <nav aria-label="Account sections" style={{ marginBottom: '2rem' }}>
+        <ul className={styles.recentList}>
+          <li>
+            <Link to="/collections">Collections</Link>
+            <span className={styles.recentDate}>Private favorite lists</span>
+          </li>
+          <li>
+            <Link to="/journal">Dining Journal</Link>
+            <span className={styles.recentDate}>Private — only you</span>
+          </li>
+          <li>
+            <Link to="/passport">Passport & Badges</Link>
+            <span className={styles.recentDate}>Your progress — private</span>
+          </li>
+          <li>
+            <Link to="/invitations">Invitations</Link>
+            <span className={styles.recentDate}>Private meetups with friends</span>
+          </li>
+          <li>
+            <Link to="/privacy">Privacy</Link>
+            <span className={styles.recentDate}>Your controls & data</span>
+          </li>
+        </ul>
+      </nav>
+
       <section aria-labelledby="recent-heading" className={styles.recentSection}>
         <h2 id="recent-heading" className={styles.sectionHeading}>
           Recent searches

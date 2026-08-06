@@ -11,6 +11,11 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { PrivacySettingsPage } from './pages/PrivacySettingsPage';
+import { CollectionsPage } from './pages/CollectionsPage';
+import { JournalPage } from './pages/JournalPage';
+import { InvitationsPage } from './pages/InvitationsPage';
+import { PassportPage } from './pages/PassportPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -61,6 +66,46 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <ProtectedRoute>
+                <PrivacySettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/collections"
+            element={
+              <ProtectedRoute>
+                <CollectionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/journal"
+            element={
+              <ProtectedRoute>
+                <JournalPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/invitations"
+            element={
+              <ProtectedRoute>
+                <InvitationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/passport"
+            element={
+              <ProtectedRoute>
+                <PassportPage />
               </ProtectedRoute>
             }
           />

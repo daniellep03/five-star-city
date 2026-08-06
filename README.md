@@ -140,14 +140,89 @@ This is the Perfect Framework's **"CI/CD"** concern.
 
 ---
 
-## Perfect Framework concern: Accessibility (WCAG 2.1 AA)
+## Perfect Framework concern: Privacy & Safety by Design
 
-Our targeted concern, implemented throughout and enforced by automated axe
-checks. Highlights: skip link, route-change focus management, accessible tabs
-(roving tabindex + arrow keys), a focus-trapping modal, `aria-*` labels/states,
-`role="status"/"alert"` feedback, a list alternative to the map, reduced-motion
-support, and AA color tokens. Full code references in
-**[ACCESSIBILITY.md](./ACCESSIBILITY.md)**.
+Our headline concern. Guiding principle: **_"Discover amazing restaurants
+without compromising your privacy."_** Any feature that could expose a user's
+location history, routine, current whereabouts, or movement pattern is redesigned
+or excluded.
+
+- **No public activity timeline, feed, or check-ins.** There is no public visit
+  history, no live or automatic check-ins, no follower feed, no map of where a
+  user has been, and no background location tracking — by design, none of this
+  is ever built.
+- **Private by default.** Favorites are private; the **Dining Journal** is fixed
+  to owner-only and can never be made public, shared, or searched. The privacy
+  settings page offers no "public" option for either.
+- **Photo metadata removal.** Before any user photo is stored, EXIF metadata —
+  including GPS coordinates and capture time — is stripped
+  (`server/src/services/exif.ts`), and uploads are type/size validated.
+- **Ownership-based authorization.** Every private endpoint takes the user id
+  from the verified token (never the request body) and scopes its query to that
+  owner, preventing IDOR. See `server/src/middleware/ownership.ts`.
+- **Data minimization.** Geolocation is used only when the user taps "Find
+  Restaurants Near Me"; coordinates are used to search and then discarded. Search
+  history stores a city and date — never GPS coordinates or second-level
+  timestamps.
+- **Sensitive-data-safe logging.** Structured logs allow only safe fields (event,
+  correlation id, route, timing, counts, internal user id). Passwords, tokens,
+  coordinates, private notes, review drafts, invite/share tokens, and contact
+  details are redacted (`server/src/logging/logger.ts`).
+
+Delivered so far (see **[ARCHITECTURE_UPDATE.md](./ARCHITECTURE_UPDATE.md)** for
+the full migration plan):
+
+- **M1** — privacy settings, private favorite collections, the ownership guard,
+  hardened logging, and the search-history wipe control.
+- **M2** — internal (Five-Star City) ratings & reviews, kept strictly separate
+  from external provider scores, owner-only edit/delete.
+- **M3** — the **private Dining Journal**: owner-only entries (rating, private
+  notes, favorite dishes, tags, memories, optional date-only visit), with
+  delete-one, delete-all, and JSON export; plus EXIF/GPS photo stripping.
+
+- **M4** — safe restaurant **sharing** (public info only, via a factory that
+  can't see user data) with the Web Share API + copy/email/text fallbacks and a
+  share preview, plus **private meetup invitations** (unguessable tokens, expire
+  after the event, visible only to the inviter and invited people).
+- **M5** — **badges & a private passport**: badges derived from your journal, an
+  aggregate passport, and location-free shareable badge cards (achievement only).
+- **M6** — **ordering links**: official / menu / call plus third-party pickup /
+  delivery / reservation when available, with an honest "not available" fallback
+  and no false order confirmations.
+- **M7** — **safety**: block / unblock, reporting, and a fail-closed admin
+  moderation queue; blocked users can't invite or view your shared content.
+- **M8** — **your data**: full self-service **data export** and permanent
+  **account deletion** that purges your private data everywhere.
+
+**All eight privacy phases (M1–M8) are complete** — 106 tests pass across client
+and server. Accessibility (WCAG AA) remains fully implemented as a secondary
+quality requirement.
+
+### The private Dining Journal (M3)
+
+`My Dining Journal` replaces any notion of a public timeline. Every entry is
+owned by one user and is **never** public, shareable, or searchable:
+
+- Every journal query is scoped to the authenticated user id from the token
+  (`server/src/repositories/*` + `middleware/ownership.ts`). One user requesting
+  another's entry gets a 404 — verified by IDOR tests.
+- The `dining_journal` table has **no visibility column** (can't be made public)
+  and **no latitude/longitude columns** (no location history is stored).
+- The visit field is **optional and date-only** (`YYYY-MM-DD`); a value carrying
+  a time component is rejected.
+- Users can delete a single entry, delete the entire journal, and export their
+  own data as JSON.
+
+Accessibility (WCAG 2.1 AA) remains fully implemented as a strong secondary
+quality requirement — see below and **[ACCESSIBILITY.md](./ACCESSIBILITY.md)**.
+
+## Accessibility (WCAG 2.1 AA)
+
+Implemented throughout and enforced by automated axe checks. Highlights: skip
+link, route-change focus management, accessible tabs (roving tabindex + arrow
+keys), a focus-trapping modal, `aria-*` labels/states, `role="status"/"alert"`
+feedback, a list alternative to the map, reduced-motion support, and AA color
+tokens. Full code references in **[ACCESSIBILITY.md](./ACCESSIBILITY.md)**.
 
 ## Advanced platform technology: Geolocation API
 
@@ -191,6 +266,13 @@ rendered on a development dashboard.
   **clearly-labeled sample data**. We never invent prices for a real restaurant.
 - **Reviews:** we display only the excerpts a provider returns (no scraping),
   each linked to its source.
+- **Internal vs external ratings stay separate (M2):** Five-Star City members'
+  own ratings are stored and aggregated on their own (`user_reviews`) and shown
+  as a distinct "Five-Star City rating" line — never blended with the external
+  provider score. The details page renders the two in separate, clearly-labeled
+  sections (e.g. `Google rating: 4.7 from 2,143` vs
+  `Five-Star City rating: 4.9 from 36 app users`). Every review can only be
+  edited or deleted by its author (ownership-scoped by `reviewer_id`).
 - **Popular Picks disclaimer:** we use this priority — verified most-ordered →
   provider popular dishes → **"Frequently mentioned in available reviews"**
   (with a mention count) → restaurant-featured → labeled demo. Review-derived

@@ -43,3 +43,14 @@ export class ConflictError extends AppError {
     super(409, 'conflict', message);
   }
 }
+
+/**
+ * The caller is authenticated but is not allowed to touch this resource.
+ * Central to Privacy & Safety by Design: prevents IDOR (accessing another
+ * user's private data by guessing an id).
+ */
+export class ForbiddenError extends AppError {
+  constructor(message = 'You do not have access to this resource.') {
+    super(403, 'forbidden', message);
+  }
+}

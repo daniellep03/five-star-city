@@ -8,6 +8,14 @@ import { restaurantRoutes } from './routes/restaurantRoutes.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { favoritesRoutes } from './routes/favoritesRoutes.js';
 import { searchHistoryRoutes } from './routes/searchHistoryRoutes.js';
+import { collectionsRoutes } from './routes/collectionsRoutes.js';
+import { privacySettingsRoutes } from './routes/privacySettingsRoutes.js';
+import { reviewsRoutes } from './routes/reviewsRoutes.js';
+import { journalRoutes } from './routes/journalRoutes.js';
+import { invitationsRoutes } from './routes/invitationsRoutes.js';
+import { badgesRoutes, meBadgesRoutes } from './routes/badgesRoutes.js';
+import { adminRoutes, reportsRoutes, usersRoutes } from './routes/moderationRoutes.js';
+import { meRoutes } from './routes/meRoutes.js';
 import { metrics } from './logging/metrics.js';
 
 /**
@@ -42,6 +50,17 @@ export function createApp(): Express {
   app.use('/api/auth', authRoutes);
   app.use('/api/favorites', favoritesRoutes);
   app.use('/api/search-history', searchHistoryRoutes);
+  app.use('/api/collections', collectionsRoutes);
+  app.use('/api/privacy-settings', privacySettingsRoutes);
+  app.use('/api/reviews', reviewsRoutes);
+  app.use('/api/journal', journalRoutes);
+  app.use('/api/invitations', invitationsRoutes);
+  app.use('/api/badges', badgesRoutes);
+  app.use('/api/users', usersRoutes);
+  app.use('/api/reports', reportsRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/me', meBadgesRoutes);
+  app.use('/api/me', meRoutes);
 
   // Error handler must be registered last.
   app.use(errorHandler);
