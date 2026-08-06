@@ -1,0 +1,416 @@
+.detailsPage {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ---- Hero ---- */
+.hero {
+  position: relative;
+  height: 42vh;
+  min-height: 280px;
+  overflow: hidden;
+}
+.heroImage,
+.heroFallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.heroFallback {
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-champagne));
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(23, 35, 44, 0.78), rgba(23, 35, 44, 0.05) 55%);
+}
+.heroControls {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  z-index: 2;
+}
+.heroControlsRight {
+  display: flex;
+  gap: 0.5rem;
+}
+.roundButton {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 253, 249, 0.92);
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-soft);
+}
+.copiedToast {
+  position: absolute;
+  top: 4rem;
+  right: 1rem;
+  z-index: 3;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.heroOverlay {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 2;
+  color: #fff;
+}
+.heroTitle {
+  color: #fff;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 0 0.35rem;
+}
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+.heroMeta :global(.ratingBadge),
+.heroMeta {
+  color: #fff;
+}
+.heroDot {
+  opacity: 0.7;
+}
+
+/* ---- Overlapping content panel ---- */
+.panel {
+  position: relative;
+  margin-top: -28px;
+  background: var(--color-bg);
+  border-radius: 28px 28px 0 0;
+  padding: 1.25rem 1.25rem 2rem;
+}
+
+/* ---- Tabs ---- */
+.tablist {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-muted-surface);
+  margin-bottom: 1.25rem;
+}
+.tab {
+  border: none;
+  background: transparent;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.tabActive {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-champagne);
+}
+.tabpanel {
+  outline-offset: 4px;
+}
+
+/* ---- Generic section ---- */
+.section {
+  display: block;
+}
+.subheading {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.emptyNote {
+  color: var(--color-muted);
+  margin: 0 0 1rem;
+}
+.address {
+  color: var(--color-secondary);
+  margin: 0 0 1rem;
+}
+.linkButton {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.sourceLabel {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin: 0 0 1rem;
+}
+.sourceLabelWarn {
+  font-size: 0.85rem;
+  color: var(--color-secondary);
+  background: var(--color-champagne-light);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  margin: 0 0 1rem;
+}
+
+/* ---- Overview facts ---- */
+.factGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem 1.25rem;
+  margin: 0 0 1.25rem;
+}
+.fact dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-muted);
+}
+.fact dd {
+  margin: 0.15rem 0 0;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.actionRow {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.primaryAction,
+.secondaryAction {
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--color-primary);
+}
+.primaryAction {
+  background: var(--color-primary);
+  color: #fff;
+}
+.secondaryAction {
+  background: transparent;
+  color: var(--color-primary);
+}
+.hoursBlock {
+  margin-top: 1.5rem;
+}
+.hoursTable {
+  width: 100%;
+  border-collapse: collapse;
+  max-width: 340px;
+}
+.hoursTable th,
+.hoursTable td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  font-weight: 500;
+  color: var(--color-secondary);
+}
+.hoursToday {
+  background: var(--color-champagne-light);
+  border-radius: var(--radius-sm);
+}
+.hoursToday th,
+.hoursToday td {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* ---- Menu ---- */
+.menuCategory {
+  margin-bottom: 1.5rem;
+}
+.menuCategoryTitle {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-muted-surface);
+}
+.menuList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menuItem {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-muted-surface);
+}
+.menuItemHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.menuItemName {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.menuItemPrice {
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+.menuItemDesc {
+  color: var(--color-muted);
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* ---- Dietary tags ---- */
+.dietaryTags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.dietaryTag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-muted-surface);
+  color: var(--color-secondary);
+}
+.tag_vegan,
+.tag_vegetarian {
+  background: #e2f0e4;
+  color: #1f7a3d;
+}
+.tag_gluten_free {
+  background: #efe7d8;
+  color: #8a6d2f;
+}
+.tag_spicy {
+  background: #f6e0dd;
+  color: #a11212;
+}
+
+/* ---- Reviews ---- */
+.reviewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.sortInline {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+.sortInline select {
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-muted-surface);
+}
+.reviewList {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.reviewCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.reviewTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.reviewAuthor {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.reviewRating {
+  color: var(--color-secondary);
+  font-weight: 700;
+}
+.reviewText {
+  margin: 0.5rem 0;
+  color: var(--color-text);
+}
+.reviewMeta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+/* ---- Popular Picks ---- */
+.picksGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.pickCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.pickHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.pickName {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.pickPrice {
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+.pickDesc {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0;
+}
+.pickSource {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+/* ---- Location mini-map ---- */
+.miniMap {
+  height: 340px;
+  margin-bottom: 0.5rem;
+}
+
+/* ---- Loading skeletons ---- */
+.heroSkeleton {
+  height: 42vh;
+  min-height: 280px;
+  background: var(--color-muted-surface);
+}
+.panelSkeleton {
+  height: 300px;
+  margin: -28px 1.25rem 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-surface);
+}

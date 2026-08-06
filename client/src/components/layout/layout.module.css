@@ -1,0 +1,113 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.navActions {
+  display: flex;
+  gap: 1rem;
+}
+
+.navLink {
+  color: var(--color-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.navLink:hover {
+  text-decoration: underline;
+}
+
+.navLinkButton {
+  border: none;
+  background: transparent;
+  color: var(--color-secondary);
+  font-weight: 500;
+  font-size: 0.95rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.navLinkButton:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  max-width: 1100px;
+  margin: 2rem auto 0;
+  padding: 1.5rem 1.25rem;
+  border-top: 1px solid var(--color-muted-surface);
+}
+.footerText {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Floating rounded bottom navigation */
+.bottomNav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1rem;
+  z-index: 500;
+  width: min(560px, calc(100% - 1.5rem));
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.bottomNavList {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bottomNavLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.4rem 0.6rem;
+  min-width: 60px;
+  border-radius: 20px;
+  text-decoration: none;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.bottomNavIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.bottomNavActive {
+  color: var(--color-primary);
+}
+.bottomNavActive .bottomNavIcon {
+  background: var(--color-champagne);
+  color: var(--color-primary);
+}

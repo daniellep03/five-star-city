@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist_*/
+build/
+.env
+.env.local
+*.log
+*.timestamp-*.mjs
+.DS_Store
+coverage/

@@ -1,0 +1,49 @@
+/* Global (non-module) styles for Leaflet divIcon markers and popups.
+   Leaflet renders these into its own panes, so the class names cannot be
+   CSS-module-scoped. */
+
+.fsc-marker {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #172d3d; /* primary navy */
+  color: #fff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 4px 12px rgba(23, 45, 61, 0.35);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+
+.fsc-marker--selected {
+  background: #d8b78a; /* champagne */
+  color: #172d3d;
+  transform: scale(1.2);
+  z-index: 1000;
+}
+
+/* Cluster bubble styling to match the brand. */
+.fsc-cluster {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(23, 45, 61, 0.9);
+  color: #fff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  border: 3px solid #f0e2cf;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+.leaflet-popup-content {
+  margin: 0.75rem 0.9rem;
+}

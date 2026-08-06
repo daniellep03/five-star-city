@@ -1,0 +1,40 @@
+name: Deploy
+
+# On merge to main: re-run tests + build, then deploy the whole app (frontend +
+# API function) to Netlify. The deploy job only runs after the test job passes.
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Install Netlify CLI
+        run: npm i -g netlify-cli
+      # `--build` runs the build + function bundling defined in netlify.toml.
+      # Secrets: GitHub → Settings → Secrets and variables → Actions.
+      - name: Deploy to Netlify (production)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: netlify deploy --build --prod

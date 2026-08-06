@@ -1,0 +1,25 @@
+# Render blueprint for the backend API.
+# Create the service from this file, then set the "sync: false" secrets in the
+# Render dashboard (they are never committed).
+services:
+  - type: web
+    name: five-star-city-api
+    runtime: node
+    plan: free
+    # Root install runs the postinstall that builds the shared package.
+    buildCommand: npm install && npm run build --workspace=@five-star-city/server
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RESTAURANT_PROVIDER
+        value: mock
+      - key: JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: RESTAURANT_API_KEY
+        sync: false

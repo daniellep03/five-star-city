@@ -1,0 +1,40 @@
+.mapWrap {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-muted-surface);
+}
+.map {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+/* Marker popup content */
+.popup {
+  min-width: 160px;
+}
+.popupName {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+}
+.popupMeta {
+  color: var(--color-secondary);
+  font-size: 0.85rem;
+  margin: 0 0 0.6rem;
+}
+.popupButton {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+}

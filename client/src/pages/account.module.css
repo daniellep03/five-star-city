@@ -1,0 +1,150 @@
+.account {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+.accountTitle {
+  font-size: 1.9rem;
+  margin: 0 0 1.25rem;
+}
+
+/* ---- Favorites ---- */
+.favList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.favRow {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+}
+.favName {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+.favAddress {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  margin: 0.4rem 0 0;
+}
+.favNoteBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.noteLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+.noteInput {
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  resize: vertical;
+}
+.favActions {
+  display: flex;
+  gap: 0.6rem;
+}
+.noteSave {
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.noteSave:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.removeButton {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--color-error);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-error);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- Profile ---- */
+.profileCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+.profileName {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  color: var(--color-primary);
+  margin: 0;
+}
+.profileEmail {
+  color: var(--color-muted);
+  margin: 0.25rem 0 1rem;
+}
+.recentSection {
+  margin-top: 1rem;
+}
+.sectionHeading {
+  font-size: 1.3rem;
+  margin: 0 0 0.75rem;
+}
+.mutedNote {
+  color: var(--color-muted);
+}
+.recentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.recentList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted-surface);
+  border-radius: var(--radius);
+}
+.recentDate {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+/* ---- Remove-confirmation modal ---- */
+.modalText {
+  color: var(--color-secondary);
+  margin: 0 0 1.25rem;
+}
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .favRow {
+    grid-template-columns: 1fr;
+  }
+}

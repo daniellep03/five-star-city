@@ -1,0 +1,36 @@
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--color-primary);
+  margin-bottom: 0.25rem;
+}
+
+.tagline {
+  font-size: 1.1rem;
+  color: var(--color-muted);
+  margin-top: 0;
+}
+
+.status {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.ok {
+  color: #1f7a3d;
+  margin: 0;
+}
+
+.error {
+  color: #a11212;
+  margin: 0;
+}
